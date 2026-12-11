@@ -33,3 +33,58 @@ make
 - `./stego_attack attack <режим> <вход> <выход>` — активная атака (`lsb-zero`, `lsb-rand`, `pm1-noise`, `desync-crop`, `pm1-dither`, `strip-eof`)
 - `./stego_attack gen-cover <bmp|wav|jpg> <выход>` — генерация чистого эталонного контейнера
 - `./stego_attack embed <метод> <cover> <out> <текст> [fill%] [ключ]` — симуляция встраивания (`seq-lsb`, `rand-lsb`, `lsb-match`, `eof`, `wav-lsb`, `jsteg-dct`, `f5-dct`)
+
+## Использование
+
+  Перейдите в папку проекта (при необходимости пересоберите через make):
+
+    cd /home/yuu/Documents/cplusplus/exexex
+    make
+
+  #### 1. Интерактивное меню (простой режим без аргументов)
+
+    ./stego_attack
+
+  Откроется меню с выбором от 1 до 6 (анализ файла, визуализация LSB, извлечение данных, активная атака, эмулятор
+  встраивания, запуск демо-стенда).
+
+  #### 2. Быстрая демонстрация всех атак одной командой (удобно на экзамене)
+
+    ./stego_attack demo ./demo_stand
+
+  Создаст в ./demo_stand чистые контейнеры и стегоконтейнеры (seq-lsb, OpenStego RandomLSB, EOF, JSteg, F5, DeepSound WAV
+  LSB), выведет сводную таблицу детекта, проведёт активные атаки и сохранит картинку визуальной атаки
+  05_visual_attack_seq.bmp.
+
+  #### 3. Пассивная атака (стегоанализ конкретного файла)
+
+    ./stego_attack analyze путь_к_файлу.bmp   # BMP, JPEG или WAV
+
+  Определяет формат по сигнатуре и запускает подходящие атаки (χ² с кривой префиксов, RS, SPA, JPEG DCT JSteg/F5-
+  калибровка, поиск сигнатур в LSB и анализ хвоста после EOF).
+
+  #### 4. Визуальная атака битовой плоскости (для BMP)
+
+    ./stego_attack visual input.bmp visual_lsb.bmp 0
+
+  Где 0 — номер битовой плоскости (0 = младший бит LSB). Пиксели с 1 окрашиваются в белый, с 0 — в чёрный.
+
+  #### 5. Извлечение скрытых данных
+
+    ./stego_attack extract-lsb stego.bmp out.bin 4096   # сырой LSB-поток (BMP/WAV)
+    ./stego_attack extract-eof stego.jpg eof.bin        # данные после EOF (BMP/JPEG/WAV)
+  #### 6. Активные разрушающие атаки
+
+    ./stego_attack attack lsb-zero stego.bmp clean.bmp     # обнулить младший бит
+    ./stego_attack attack lsb-rand stego.bmp clean.bmp     # перезаписать LSB шумом
+    ./stego_attack attack pm1-noise stego.bmp clean.bmp    # микрошум +-1 (ломает и LSB-matching)
+    ./stego_attack attack desync-crop stego.bmp clean.bmp  # сдвиг/обрезка 1 px (рассинхронизация PRNG)
+    ./stego_attack attack pm1-dither stego.wav clean.wav   # аудио-дизеринг +-1 для WAV
+    ./stego_attack attack strip-eof stego.jpg clean.jpg    # удаление хвоста после EOI/EOF
+  #### 7. Эмулятор методов существующего ПО (для самостоятельных экспериментов)
+
+    ./stego_attack gen-cover bmp cover.bmp
+    ./stego_attack embed rand-lsb cover.bmp stego.bmp "Secret_Message" 50 mykey
+    ./stego_attack analyze stego.bmp
+  Доступные методы для embed: seq-lsb, rand-lsb, lsb-match, eof, wav-lsb, jsteg-dct, f5-dct (для jsteg-dct и f5-dct
+  входной cover может быть -, т.к. JPEG генерируется с нуля).
