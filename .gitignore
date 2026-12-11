@@ -1,0 +1,5 @@
+build/
+stego_attack
+demo_stand/
+*.o
+*.bin
